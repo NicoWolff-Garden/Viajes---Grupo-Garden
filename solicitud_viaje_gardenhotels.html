@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitud de Viaje · Garden Hotels</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #B8955A;
+    --gold-light: #D4AF78;
+    --gold-pale: #F5EDD9;
+    --dark: #1A1A18;
+    --mid: #3D3D38;
+    --muted: #7A7A72;
+    --bg: #FAFAF7;
+    --white: #FFFFFF;
+    --border: #E0DDD4;
+    --error: #C0392B;
+    --success: #2E7D52;
+    --radius: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  .header {
+    background: var(--dark);
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 5px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+  .header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .progress-bar {
+    background: var(--dark);
+    padding: 0 24px 20px;
+  }
+  .progress-track {
+    height: 2px;
+    background: var(--mid);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .form-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .section { margin-top: 28px; }
+  .section-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--dark);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label .icon {
+    width: 22px; height: 22px;
+    background: var(--gold-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .field label .req { color: var(--gold); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--dark);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184,149,90,0.12);
+  }
+  input.error, select.error, textarea.error { border-color: var(--error); }
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A7A72' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 380px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .toggle-group { display: flex; gap: 8px; }
+  .toggle-btn {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .toggle-btn:hover { border-color: var(--gold-light); color: var(--dark); }
+  .toggle-btn.active {
+    background: var(--gold-pale);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .conditional-panel {
+    display: none;
+    background: var(--gold-pale);
+    border: 1px solid rgba(184,149,90,0.3);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 12px;
+    animation: slideDown 0.25s ease;
+  }
+  .conditional-panel.show { display: block; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .passenger-fields { margin-top: 12px; }
+  .passenger-row {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    animation: slideDown 0.2s ease;
+  }
+  .passenger-num {
+    width: 28px; height: 28px;
+    background: var(--gold-pale);
+    border: 1px solid rgba(184,149,90,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .submit-section { margin-top: 36px; text-align: center; }
+  .btn-submit {
+    background: var(--dark);
+    color: var(--white);
+    border: none;
+    padding: 16px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    min-width: 200px;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .btn-submit:hover { background: var(--mid); }
+  .btn-submit:hover::before { transform: scaleX(1); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .submit-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 0;
+    animation: fadeIn 0.6s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .success-screen.show { display: block; }
+
+  .success-hero {
+    background: var(--dark);
+    padding: 56px 32px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .success-hero::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .success-hero::after {
+    content: '✈';
+    position: absolute;
+    font-size: 140px;
+    color: rgba(184,149,90,0.06);
+    top: -10px; right: -20px;
+    pointer-events: none;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: rgba(184,149,90,0.15);
+    border: 1px solid rgba(184,149,90,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 30px;
+  }
+  .success-screen h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .success-hero .subtitle {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 0;
+    max-width: none;
+  }
+
+  .success-body {
+    padding: 40px 32px 48px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .success-screen .main-message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--dark);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .success-screen .sub-message {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .success-divider {
+    width: 40px; height: 1px;
+    background: var(--gold);
+    margin: 0 auto 32px;
+    opacity: 0.5;
+  }
+
+  .btn-new {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 12px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-new:hover { background: var(--gold-pale); }
+
+  /* Date error banner */
+  .date-error-banner {
+    display: none;
+    background: #FDF2F2;
+    border: 1px solid #E8AAAA;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--error);
+    font-weight: 500;
+  }
+  .date-error-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Garden Hotels</div>
+  <h1>Solicitud de Viaje</h1>
+  <p>Completa el formulario y recepción gestionará tu reserva</p>
+</div>
+<div class="progress-bar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0% completado</div>
+</div>
+
+<div class="form-container" id="mainForm">
+
+  <!-- 1. SOLICITANTE -->
+  <div class="section">
+    <div class="section-label"><span class="icon">1</span> Datos del solicitante</div>
+    <div class="field">
+      <label>Nombre del solicitante <span class="req">*</span></label>
+      <input type="text" id="solicitante" placeholder="Nombre y apellidos" />
+      <div class="field-error" id="err-solicitante">Campo obligatorio</div>
+    </div>
+  </div>
+
+  <!-- 2. PASAJEROS -->
+  <div class="section">
+    <div class="section-label"><span class="icon">2</span> Pasajeros</div>
+    <div class="field">
+      <label>Número de pasajeros <span class="req">*</span></label>
+      <select id="numPasajeros" onchange="updatePassengers()">
+        <option value="">Seleccionar</option>
+        <option value="1">1 pasajero</option>
+        <option value="2">2 pasajeros</option>
+        <option value="3">3 pasajeros</option>
+        <option value="4">4 pasajeros</option>
+        <option value="5">5 pasajeros</option>
+        <option value="6">6 pasajeros</option>
+        <option value="7">7 pasajeros</option>
+        <option value="8">8 pasajeros</option>
+      </select>
+      <div class="field-error" id="err-numPasajeros">Campo obligatorio</div>
+    </div>
+    <div class="passenger-fields" id="passengerFields"></div>
+  </div>
+
+  <!-- 3. RUTA -->
+  <div class="section">
+    <div class="section-label"><span class="icon">3</span> Ruta</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Origen <span class="req">*</span></label>
+        <select id="origen">
+          <option value="">Seleccionar</option>
+          <option value="Mallorca">Mallorca</option>
+          <option value="Ibiza">Ibiza</option>
+          <option value="Menorca">Menorca</option>
+          <option value="Sevilla">Sevilla</option>
+          <option value="Madrid">Madrid</option>
+          <option value="Barcelona">Barcelona</option>
+          <option value="República Dominicana">República Dominicana</option>
+          <option value="otro">Otro (especificar)</option>
+        </select>
+        <div class="field-error" id="err-origen">Campo obligatorio</div>
+      </div>
+      <div class="field">
+        <label>Destino <span class="req">*</span></label>
+        <select id="destino">
+          <option value="">Seleccionar</option>
+          <option value="Mallorca">Mallorca</option>
+          <option value="Ibiza">Ibiza</option>
+          <option value="Menorca">Menorca</option>
+          <option value="Sevilla">Sevilla</option>
+          <option value="Madrid">Madrid</option>
+          <option value="Barcelona">Barcelona</option>
+          <option value="República Dominicana">República Dominicana</option>
+          <option value="otro">Otro (especificar)</option>
+        </select>
+        <div class="field-error" id="err-destino">Campo obligatorio</div>
+      </div>
+    </div>
+    <div id="origenOtroWrap" style="display:none" class="field">
+      <input type="text" id="origenOtro" placeholder="Especifica el origen" />
+    </div>
+    <div id="destinoOtroWrap" style="display:none" class="field">
+      <input type="text" id="destinoOtro" placeholder="Especifica el destino" />
+    </div>
+  </div>
+
+  <!-- 4. IDA -->
+  <div class="section">
+    <div class="section-label"><span class="icon">4</span> Vuelo de ida</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Fecha de ida <span class="req">*</span></label>
+        <input type="date" id="fechaIda" onchange="checkDates()" />
+        <div class="field-error" id="err-fechaIda">Campo obligatorio</div>
+      </div>
+      <div class="field">
+        <label>Horario de ida <span class="req">*</span></label>
+        <div class="time-row">
+          <select id="horaIda">
+            <option value="">Hora</option>
+            <option>00</option><option>01</option><option>02</option><option>03</option>
+            <option>04</option><option>05</option><option>06</option><option>07</option>
+            <option>08</option><option>09</option><option>10</option><option>11</option>
+            <option>12</option><option>13</option><option>14</option><option>15</option>
+            <option>16</option><option>17</option><option>18</option><option>19</option>
+            <option>20</option><option>21</option><option>22</option><option>23</option>
+          </select>
+          <select id="minIda">
+            <option value="">Min</option>
+            <option>00</option><option>05</option><option>10</option><option>15</option>
+            <option>20</option><option>25</option><option>30</option><option>35</option>
+            <option>40</option><option>45</option><option>50</option><option>55</option>
+          </select>
+        </div>
+        <div class="field-error" id="err-horaIda">Selecciona hora y minutos</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Compañía de traslado (ida) <span class="req">*</span></label>
+      <select id="companiaIda" onchange="toggleOtroCompania('Ida')">
+        <option value="">Seleccionar compañía</option>
+        <option value="Iberia">Iberia</option>
+        <option value="Air Europa">Air Europa</option>
+        <option value="Ryanair">Ryanair</option>
+        <option value="Vueling">Vueling</option>
+        <option value="Baleària">Baleària</option>
+        <option value="Menorca Lines">Menorca Lines</option>
+        <option value="otro">Otra (especificar)</option>
+      </select>
+      <div class="field-error" id="err-companiaIda">Campo obligatorio</div>
+    </div>
+    <div class="field" id="otroCompaniaIdaWrap" style="display:none">
+      <input type="text" id="otroCompaniaIda" placeholder="Nombre de la compañía" />
+    </div>
+  </div>
+
+  <!-- 5. VUELTA -->
+  <div class="section">
+    <div class="section-label"><span class="icon">5</span> Vuelo de vuelta</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Fecha de vuelta <span class="req">*</span></label>
+        <input type="date" id="fechaVuelta" onchange="checkDates()" />
+        <div class="field-error" id="err-fechaVuelta">Campo obligatorio</div>
+        <div class="date-error-banner" id="err-dateOrder">
+          ⚠️ La fecha de vuelta no puede ser anterior a la fecha de ida
+        </div>
+      </div>
+      <div class="field">
+        <label>Horario de vuelta <span class="req">*</span></label>
+        <div class="time-row">
+          <select id="horaVuelta">
+            <option value="">Hora</option>
+            <option>00</option><option>01</option><option>02</option><option>03</option>
+            <option>04</option><option>05</option><option>06</option><option>07</option>
+            <option>08</option><option>09</option><option>10</option><option>11</option>
+            <option>12</option><option>13</option><option>14</option><option>15</option>
+            <option>16</option><option>17</option><option>18</option><option>19</option>
+            <option>20</option><option>21</option><option>22</option><option>23</option>
+          </select>
+          <select id="minVuelta">
+            <option value="">Min</option>
+            <option>00</option><option>05</option><option>10</option><option>15</option>
+            <option>20</option><option>25</option><option>30</option><option>35</option>
+            <option>40</option><option>45</option><option>50</option><option>55</option>
+          </select>
+        </div>
+        <div class="field-error" id="err-horaVuelta">Selecciona hora y minutos</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Compañía de traslado (vuelta) <span class="req">*</span></label>
+      <select id="companiaVuelta" onchange="toggleOtroCompania('Vuelta')">
+        <option value="">Seleccionar compañía</option>
+        <option value="Iberia">Iberia</option>
+        <option value="Air Europa">Air Europa</option>
+        <option value="Ryanair">Ryanair</option>
+        <option value="Vueling">Vueling</option>
+        <option value="Baleària">Baleària</option>
+        <option value="Menorca Lines">Menorca Lines</option>
+        <option value="otro">Otra (especificar)</option>
+      </select>
+      <div class="field-error" id="err-companiaVuelta">Campo obligatorio</div>
+    </div>
+    <div class="field" id="otroCompaniaVueltaWrap" style="display:none">
+      <input type="text" id="otroCompaniaVuelta" placeholder="Nombre de la compañía" />
+    </div>
+  </div>
+
+  <!-- 6. PARKING -->
+  <div class="section">
+    <div class="section-label"><span class="icon">6</span> Parking AENA</div>
+    <div class="field">
+      <label>¿Necesita parking AENA?</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn" id="parkingNo" onclick="setToggle('parking','no')">No</button>
+        <button type="button" class="toggle-btn" id="parkingSi" onclick="setToggle('parking','si')">Sí</button>
+      </div>
+    </div>
+    <div class="conditional-panel" id="parkingPanel">
+      <div class="field">
+        <label>Número de coches</label>
+        <select id="numCochesParking">
+          <option value="1">1 coche</option>
+          <option value="2">2 coches</option>
+          <option value="3">3 coches</option>
+          <option value="4">4 coches</option>
+          <option value="5">5 coches</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Modelo(s) del coche / matrícula(s)</label>
+        <textarea id="modeloCoche" placeholder="Ej: Audi A6 negro, matrícula 1234 ABC"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. COCHE EN DESTINO -->
+  <div class="section">
+    <div class="section-label"><span class="icon">7</span> Coche en destino</div>
+    <div class="field">
+      <label>¿Reserva de coche en destino?</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn" id="cocheNo" onclick="setToggle('coche','no')">No</button>
+        <button type="button" class="toggle-btn" id="cocheSi" onclick="setToggle('coche','si')">Sí</button>
+      </div>
+    </div>
+    <div class="conditional-panel" id="cochePanel">
+      <div class="field">
+        <label>Número de coches</label>
+        <select id="numCochesDestino">
+          <option value="1">1 coche</option>
+          <option value="2">2 coches</option>
+          <option value="3">3 coches</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Condiciones especiales <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0">(opcional)</span></label>
+        <textarea id="condicionesCoche" placeholder="Ej: coche automático, 7 plazas, GPS incluido..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. HOTEL -->
+  <div class="section">
+    <div class="section-label"><span class="icon">8</span> Hotel en destino</div>
+    <div class="field">
+      <label>¿Reserva de hotel en destino?</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn" id="hotelNo" onclick="setToggle('hotel','no')">No</button>
+        <button type="button" class="toggle-btn" id="hotelSi" onclick="setToggle('hotel','si')">Sí</button>
+      </div>
+    </div>
+    <div class="conditional-panel" id="hotelPanel">
+      <div class="field">
+        <label>Características del hotel</label>
+        <textarea id="caracteristicasHotel" placeholder="Categoría, régimen (AD, MP, SA...), habitaciones solicitadas, preferencias de zona..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. OBSERVACIONES -->
+  <div class="section">
+    <div class="section-label"><span class="icon">9</span> Observaciones</div>
+    <div class="field">
+      <label>Observaciones generales <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0">(opcional)</span></label>
+      <textarea id="observaciones" style="min-height:100px" placeholder="Cualquier información adicional, cambios de última hora, necesidades especiales..."></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section">
+    <button type="button" class="btn-submit" id="btnSubmit" onclick="submitForm()">Enviar solicitud</button>
+    <p class="submit-note">Se enviará directamente a recepción · central@gardenhotels.com</p>
+  </div>
+
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+  <div class="success-hero">
+    <div class="success-icon">✦</div>
+    <h2>Solicitud enviada</h2>
+    <p class="subtitle">Garden Hotels · Viajes</p>
+  </div>
+  <div class="success-body">
+    <p class="main-message">Gracias por reservar a través de este formulario.</p>
+    <div class="success-divider"></div>
+    <p class="sub-message">Su correo ya ha sido enviado a recepción central y se pondrán en marcha para que disfrutes de este viaje con las máximas comodidades posibles.</p>
+    <button class="btn-new" onclick="resetForm()">Nueva solicitud</button>
+  </div>
+</div>
+
+<script>
+  const state = { parking: null, coche: null, hotel: null };
+
+  // PROGRESS
+  const requiredFields = ['solicitante','numPasajeros','origen','destino','fechaIda','horaIda','minIda','companiaIda','fechaVuelta','horaVuelta','minVuelta','companiaVuelta'];
+  function updateProgress() {
+    let filled = 0;
+    requiredFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value && el.value !== '') filled++;
+    });
+    const pct = Math.round((filled / requiredFields.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = pct + '% completado';
+  }
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('change', updateProgress);
+    el.addEventListener('input', updateProgress);
+  });
+
+  // PASSENGERS
+  function updatePassengers() {
+    const n = parseInt(document.getElementById('numPasajeros').value) || 0;
+    const container = document.getElementById('passengerFields');
+    container.innerHTML = '';
+    for (let i = 1; i <= n; i++) {
+      const row = document.createElement('div');
+      row.className = 'passenger-row';
+      row.innerHTML = `
+        <div class="passenger-num">${i}</div>
+        <input type="text" id="pasNombre${i}" placeholder="Nombre" />
+        <input type="text" id="pasApellidos${i}" placeholder="Apellidos" />
+      `;
+      container.appendChild(row);
+    }
+    updateProgress();
+  }
+
+  // ORIGEN / DESTINO OTRO
+  document.getElementById('origen').addEventListener('change', function() {
+    document.getElementById('origenOtroWrap').style.display = this.value === 'otro' ? 'block' : 'none';
+  });
+  document.getElementById('destino').addEventListener('change', function() {
+    document.getElementById('destinoOtroWrap').style.display = this.value === 'otro' ? 'block' : 'none';
+  });
+
+  // COMPAÑIA OTRO
+  function toggleOtroCompania(dir) {
+    const val = document.getElementById('compania' + dir).value;
+    document.getElementById('otroCompania' + dir + 'Wrap').style.display = val === 'otro' ? 'block' : 'none';
+  }
+
+  // TOGGLE SI/NO
+  function setToggle(type, val) {
+    state[type] = val;
+    const si = document.getElementById(type + 'Si');
+    const no = document.getElementById(type + 'No');
+    const panel = document.getElementById(type + 'Panel');
+    if (val === 'si') {
+      si.classList.add('active'); no.classList.remove('active');
+      panel.classList.add('show');
+    } else {
+      no.classList.add('active'); si.classList.remove('active');
+      panel.classList.remove('show');
+    }
+  }
+
+  // DATE ORDER CHECK
+  function checkDates() {
+    const ida = document.getElementById('fechaIda').value;
+    const vuelta = document.getElementById('fechaVuelta').value;
+    const banner = document.getElementById('err-dateOrder');
+    const vueltaInput = document.getElementById('fechaVuelta');
+    if (ida && vuelta && vuelta < ida) {
+      banner.classList.add('show');
+      vueltaInput.classList.add('error');
+    } else {
+      banner.classList.remove('show');
+      vueltaInput.classList.remove('error');
+    }
+  }
+
+  // VALIDATION
+  function validate() {
+    let valid = true;
+    const required = [
+      { id: 'solicitante', errId: 'err-solicitante' },
+      { id: 'numPasajeros', errId: 'err-numPasajeros' },
+      { id: 'origen', errId: 'err-origen' },
+      { id: 'destino', errId: 'err-destino' },
+      { id: 'fechaIda', errId: 'err-fechaIda' },
+      { id: 'companiaIda', errId: 'err-companiaIda' },
+      { id: 'fechaVuelta', errId: 'err-fechaVuelta' },
+      { id: 'companiaVuelta', errId: 'err-companiaVuelta' },
+    ];
+    required.forEach(({ id, errId }) => {
+      const el = document.getElementById(id);
+      const err = document.getElementById(errId);
+      if (!el.value || el.value === '') {
+        el.classList.add('error'); err.classList.add('show'); valid = false;
+      } else {
+        el.classList.remove('error'); err.classList.remove('show');
+      }
+    });
+    if (!document.getElementById('horaIda').value || !document.getElementById('minIda').value) {
+      document.getElementById('err-horaIda').classList.add('show'); valid = false;
+    } else { document.getElementById('err-horaIda').classList.remove('show'); }
+    if (!document.getElementById('horaVuelta').value || !document.getElementById('minVuelta').value) {
+      document.getElementById('err-horaVuelta').classList.add('show'); valid = false;
+    } else { document.getElementById('err-horaVuelta').classList.remove('show'); }
+    // Date order
+    const ida = document.getElementById('fechaIda').value;
+    const vuelta = document.getElementById('fechaVuelta').value;
+    if (ida && vuelta && vuelta < ida) {
+      document.getElementById('err-dateOrder').classList.add('show');
+      document.getElementById('fechaVuelta').classList.add('error');
+      valid = false;
+    }
+    return valid;
+  }
+
+  // BUILD EMAIL BODY
+  function buildEmailBody() {
+    const n = parseInt(document.getElementById('numPasajeros').value) || 0;
+    let pasajeros = '';
+    for (let i = 1; i <= n; i++) {
+      const nom = document.getElementById('pasNombre' + i)?.value || '';
+      const ape = document.getElementById('pasApellidos' + i)?.value || '';
+      pasajeros += '\n  ' + i + '. ' + nom + ' ' + ape;
+    }
+    const origenVal = document.getElementById('origen').value === 'otro'
+      ? document.getElementById('origenOtro').value
+      : document.getElementById('origen').value;
+    const destinoVal = document.getElementById('destino').value === 'otro'
+      ? document.getElementById('destinoOtro').value
+      : document.getElementById('destino').value;
+    const companiaIdaVal = document.getElementById('companiaIda').value === 'otro'
+      ? document.getElementById('otroCompaniaIda').value
+      : document.getElementById('companiaIda').value;
+    const companiaVueltaVal = document.getElementById('companiaVuelta').value === 'otro'
+      ? document.getElementById('otroCompaniaVuelta').value
+      : document.getElementById('companiaVuelta').value;
+
+    let body = 'SOLICITUD DE VIAJE — GARDEN HOTELS\n';
+    body += '========================================\n\n';
+    body += 'SOLICITANTE\n';
+    body += '  Nombre: ' + document.getElementById('solicitante').value + '\n\n';
+    body += 'PASAJEROS (' + n + ')' + pasajeros + '\n\n';
+    body += 'RUTA\n';
+    body += '  Origen: ' + origenVal + '\n';
+    body += '  Destino: ' + destinoVal + '\n\n';
+    body += 'VUELO DE IDA\n';
+    body += '  Fecha: ' + document.getElementById('fechaIda').value + '\n';
+    body += '  Horario: ' + document.getElementById('horaIda').value + ':' + document.getElementById('minIda').value + '\n';
+    body += '  Compania: ' + companiaIdaVal + '\n\n';
+    body += 'VUELO DE VUELTA\n';
+    body += '  Fecha: ' + document.getElementById('fechaVuelta').value + '\n';
+    body += '  Horario: ' + document.getElementById('horaVuelta').value + ':' + document.getElementById('minVuelta').value + '\n';
+    body += '  Compania: ' + companiaVueltaVal + '\n\n';
+    body += 'PARKING AENA: ' + (state.parking === 'si' ? 'SI' : 'NO') + '\n';
+    if (state.parking === 'si') {
+      body += '  Numero de coches: ' + document.getElementById('numCochesParking').value + '\n';
+      body += '  Modelo(s)/matricula(s): ' + document.getElementById('modeloCoche').value + '\n';
+    }
+    body += '\nCOCHE EN DESTINO: ' + (state.coche === 'si' ? 'SI' : 'NO') + '\n';
+    if (state.coche === 'si') {
+      body += '  Numero de coches: ' + document.getElementById('numCochesDestino').value + '\n';
+      const cond = document.getElementById('condicionesCoche').value;
+      if (cond) body += '  Condiciones: ' + cond + '\n';
+    }
+    body += '\nHOTEL EN DESTINO: ' + (state.hotel === 'si' ? 'SI' : 'NO') + '\n';
+    if (state.hotel === 'si') {
+      body += '  Caracteristicas: ' + document.getElementById('caracteristicasHotel').value + '\n';
+    }
+    const obs = document.getElementById('observaciones').value;
+    if (obs) body += '\nOBSERVACIONES\n  ' + obs + '\n';
+    return body;
+  }
+
+  // SUBMIT
+  function submitForm() {
+    if (!validate()) {
+      const firstErr = document.querySelector('.error');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const btn = document.getElementById('btnSubmit');
+    btn.textContent = 'Abriendo correo...';
+    btn.disabled = true;
+
+    const emailBody = buildEmailBody();
+    const solicitante = document.getElementById('solicitante').value;
+    const origen = document.getElementById('origen').value === 'otro' ? document.getElementById('origenOtro').value : document.getElementById('origen').value;
+    const destino = document.getElementById('destino').value === 'otro' ? document.getElementById('destinoOtro').value : document.getElementById('destino').value;
+    const fechaIda = document.getElementById('fechaIda').value;
+    const subject = 'Solicitud de viaje: ' + origen + ' > ' + destino + ' | ' + fechaIda + ' | ' + solicitante;
+
+    const mailtoLink = 'mailto:central@gardenhotels.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(emailBody);
+    window.location.href = mailtoLink;
+
+    setTimeout(() => {
+      document.getElementById('mainForm').style.display = 'none';
+      document.getElementById('successScreen').classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 800);
+  }
+
+  // RESET
+  function resetForm() {
+    document.getElementById('successScreen').classList.remove('show');
+    document.getElementById('mainForm').style.display = 'block';
+    document.getElementById('mainForm').querySelectorAll('input, select, textarea').forEach(el => el.value = '');
+    document.getElementById('passengerFields').innerHTML = '';
+    ['parking','coche','hotel'].forEach(t => {
+      state[t] = null;
+      document.getElementById(t + 'Si').classList.remove('active');
+      document.getElementById(t + 'No').classList.remove('active');
+      document.getElementById(t + 'Panel').classList.remove('show');
+    });
+    document.getElementById('err-dateOrder').classList.remove('show');
+    document.getElementById('btnSubmit').textContent = 'Enviar solicitud';
+    document.getElementById('btnSubmit').disabled = false;
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Init
+  updateProgress();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fechaIda').min = today;
+  document.getElementById('fechaVuelta').min = today;
+</script>
+</body>
+</html>
